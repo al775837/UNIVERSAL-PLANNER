@@ -1,4 +1,10 @@
-# UNIVERSAL PLANNER v1.0.7 TEST
+# UNIVERSAL PLANNER v1.0.8 TEST
+
+## Changes in v1.0.8 — interactive summary categories
+- Tests: 112 headless logic checks and 13 simulated service-worker checks passed. Desktop browser verified creation of a temporary event, opening a category, next period, All dates, opening the event editor and zero-count categories. Physical-device testing remains pending; v1.0.8 is TEST.
+- In Calendar → Summary, select any row in Events by category (including zero-count rows). A compact detail dialog opens on the selected period, with chronological date groups and editable events. Change Day, Week, Month, Year or All dates independently of the calendar.
+- Previous/next controls and a date picker navigate the selected period. All dates lists each saved event or repeating series once; select a finite period to see actual recurring occurrences, excluding skipped dates and after the series ends.
+- Category details show the chosen category regardless of the calendar search/filter. Closing the dialog leaves the underlying summary unchanged. Existing data and settings are retained.
 
 ## Changes in v1.0.7 — compact dialogs and reusable templates
 - Settings uses a compact two-column layout and icon-only Save in the title bar. Event, item, family and category editors use the same title-bar Save pattern. Scroll within a dialog when screen space is limited.

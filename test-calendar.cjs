@@ -147,3 +147,17 @@ check("(()=>{const c=data.categories[0],old=c.name,newName='Template category';t
 check("(()=>{let t=templates().find(t=>t.id==='evt-template');let dest=data.categories.find(c=>c.name!==t.cat).name;deleteCategory(t.cat,dest);return t.cat===dest&&validBackup(data)})()");
 check("(()=>{dialog('Test','<form id=\"eventForm\"><button class=\"primary\" type=\"submit\">Save</button></form>');return document.querySelector('#modal').innerHTML.includes('form=\"eventForm\"')&&!document.querySelector('#modal').innerHTML.includes('>Save</button>')})()");
 console.log(checks+' assertions including reusable templates and title-bar save passed.');
+vm.runInContext("data.categories=defaultCategories();syncCategories();cursor=parse('2026-12-22');data.settings.summaryRange='Week';data.events=[{id:'p1',title:'Visit',cat:'Personal',date:'2026-12-22',start:600,duration:30,all:false,repeat:'none'},{id:'p2',title:'Trip',cat:'Personal',date:'2026-12-25',start:0,duration:60,all:true,repeat:'none'},{id:'r',title:'Repeating',cat:'Personal',date:'2026-12-20',start:540,duration:60,all:false,repeat:'daily',until:'2026-12-24',excluded:['2026-12-23']},{id:'past',title:'Earlier',cat:'Personal',date:'2025-01-01',start:0,duration:60,all:true,repeat:'none'},{id:'w',title:'Meeting',cat:'Work',date:'2026-12-22',start:600,duration:60,all:false,repeat:'none'}];filter='Work';query='Meeting'",sandbox);
+check("sortedCategoryEvents('Personal',cursor,'Day').map(e=>e.id).join(',')==='r,p1'");
+check("sortedCategoryEvents('Personal',cursor,'Week').length===5");
+check("sortedCategoryEvents('Personal',cursor,'Month').length===6");
+check("sortedCategoryEvents('Personal',cursor,'Year').length===6");
+check("sortedCategoryEvents('Personal',cursor,'All dates').map(e=>e.id).join(',')==='past,r,p1,p2'");
+check("sortedCategoryEvents('Family',cursor,'All dates').length===0");
+check("summaryEventList(sortedCategoryEvents('Personal',cursor,'All dates'),true,true).includes('Repeats daily until 2026-12-24')");
+check("!summaryEventList(sortedCategoryEvents('Personal',cursor,'Week'),true).includes('Meeting')");
+check("summaryHTML().includes('data-summary-category=\"Family\"')&&summaryHTML().includes('aria-label=\"View Personal events\"')");
+check("localDate(categoryPeriodStep(cursor,'Week',1))==='2026-12-29'&&localDate(categoryPeriodStep(cursor,'Month',1))==='2027-01-01'");
+check("localDate(categoryPeriodStep(cursor,'Year',-1))==='2025-12-01'&&localDate(categoryPeriodStep(cursor,'Day',-1))==='2026-12-21'");
+check("filter==='Work'&&query==='Meeting'&&data.settings.summaryRange==='Week'&&localDate(cursor)==='2026-12-22'&&data.events.length===5");
+console.log(checks+' total assertions including interactive category drill-down, date ranges and recurrence passed.');
