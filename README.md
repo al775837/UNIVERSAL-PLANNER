@@ -1,4 +1,7 @@
-# UNIVERSAL PLANNER v1.0.13 TEST
+# UNIVERSAL PLANNER v1.0.14 STABLE
+
+## Approved stable release — v1.0.14
+User approved v1.0.13 as stable. v1.0.14 is a version/label-only promotion so existing installations can receive the stable update. No design, storage, manifest identity, or functional changes. The original test build remains the recovery copy. Stable validation: 143 logic checks, 13 simulated service-worker checks, and actual Chrome preview with server stopped: offline cache active, reload, saved template selection, event creation and persistence after second reload. Physical device behavior is user-approved but was not independently tested.
 
 ## Mobile viewport repair — v1.0.13 TEST
 - Keep the action and navigation bars inside the visible screen; only the calendar body scrolls.
