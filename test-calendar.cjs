@@ -180,8 +180,19 @@ check("dayTap({date:'2026-12-23'})===false && selected==='2026-12-23' && activit
 check("dayTap({date:'2026-12-23',start:720,all:false})===true && activityCalls[1].start===720");
 check("dayTap({date:'2026-12-24'})===false && selected==='2026-12-24' && activityCalls.length===2");
 check("(render(),armedDay===null && dayTap({date:'2026-12-24'})===false)");
-check("activityTypes().length===11 && activityTypes().some(([name])=>name==='Tasks') && !activityTypes().some(([name])=>name==='Family')");
+check("activityTypes().length===12 && activityTypes().some(([name])=>name==='Tasks') && !activityTypes().some(([name])=>name==='Family')");
 check("document.querySelector('#calendar').innerHTML.includes('data-day-select=\"2026-12-24\" aria-label=') && document.querySelector('#calendar').innerHTML.includes('aria-pressed=\"true\"')");
 vm.runInContext("activityDialog=actualActivityDialog;itemEditor(null,{date:'2026-12-24'},'Tasks')",sandbox);
 check("document.querySelector('#modal').innerHTML.includes('New tasks item') && document.querySelector('#modal').innerHTML.includes('name=\"date\" value=\"2026-12-24\"') && page==='Calendar'");
 console.log(checks+' assertions including two-tap date selection, picker types and prefilled task date passed.');
+
+vm.runInContext("data.templates=[{...testEventTemplate,title:'Rehearse',cat:defaultCategory()}]",sandbox);
+check("activityTypes().some(([name])=>name==='Saved events')");
+check("savedEventList('templates').every(t=>t.kind==='event') && savedEventList('templates','rehearse').some(t=>t.title==='Rehearse')");
+check("savedEventList('templates','no such event').length===0");
+check("savedEventList('previous').length===data.events.length");
+check("(()=>{const t={id:'source',date:'2026-12-01',title:'Yoga',cat:'Personal',repeat:'weekly',until:'2027-01-01',exceptions:['2026-12-08'],start:420,duration:30};const p=savedEventPrefill(t,'previous');return p.repeat==='none'&&!p.id&&!p.date&&!p.until&&!p.exceptions&&p.title==='Yoga'&&p.start===420&&t.repeat==='weekly'})()");
+check("savedEventPrefill({title:'Template',repeat:'weekly'},'templates').repeat==='weekly'");
+vm.runInContext("let beforeSaved=JSON.stringify(data);document.querySelector('#eventForm').elements={cat:{value:'Personal'}};eventEditor(null,'2027-01-09',540,false,{prefill:savedEventPrefill(data.events[0],'previous')})",sandbox);
+check("document.querySelector('#modal').innerHTML.includes('New event')&&document.querySelector('#modal').innerHTML.includes('name=\"date\" value=\"2027-01-09\"')&&JSON.stringify(data)===beforeSaved");
+console.log(checks+' assertions including saved-event browsing, date prefill and source preservation passed.');

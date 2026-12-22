@@ -1,5 +1,5 @@
 // Includes Apple touch icon and final safe-area shell.
-const VERSION='1.0.11', APP='universal-planner', CACHE='universal-planner-v'+VERSION, MANUAL='up-manual-shell';
+const VERSION='1.0.12', APP='universal-planner', CACHE='universal-planner-v'+VERSION, MANUAL='up-manual-shell';
 const SHELL=new URL('./index.html',self.registration.scope).href, MANUAL_KEY=new URL('./__local_update__',self.registration.scope).href;
 const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'].map(x=>new URL(x,self.registration.scope).href);
 const validVersion=v=>typeof v==='string'&&/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v);

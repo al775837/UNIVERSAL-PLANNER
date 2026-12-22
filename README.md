@@ -1,4 +1,11 @@
-# UNIVERSAL PLANNER v1.0.11 TEST
+# UNIVERSAL PLANNER v1.0.12 TEST
+
+## Saved events — v1.0.12 TEST
+- Tap a calendar date twice, choose Saved events, and browse Saved templates or Existing events. Search by name, category, notes, or existing date.
+- New saved event creates a reusable template without adding a calendar entry. Choose any row to prefill a new event on the selected date; review it and use the top-right Save icon.
+- Existing events are copied as single events by default; templates retain their repeat setting. The source remains unchanged. The New Event editor also opens Saved events.
+- All templates and entries are local, included in backup/restore, and require no network. No example entries are added. The permanent PWA identity from v1.0.11 is preserved.
+- Verification: 137 headless logic checks, 13 simulated service-worker checks, desktop Chrome preview for creating, searching, selecting and saving templates, date prefill, and existing event copying. Offline Chrome preview: with the server stopped, the planner reloaded, the template list opened, an event was added to a new date, and all three entries persisted after another reload. Physical mobile testing is pending.
 
 ## PWA identity repair
 This TEST release assigns the permanent app identifier `/UNIVERSAL-PLANNER/` to separate it from other GitHub Pages applications on the same origin. Existing start URL, scope and data storage key are unchanged. Update with the existing app's update control or close all its windows and reopen the hosted page online. Install from a normal browser tab at the original hosted URL, then confirm the new shortcut and existing records. Export backups of each app before removing any obsolete shortcut. Do not clear site data or select any uninstall option that deletes site data. Installed app identity migration is device-dependent; an old shortcut may need to be removed separately after both apps are verified. Actual installed browser migration has not been tested.
