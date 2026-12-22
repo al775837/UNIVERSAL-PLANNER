@@ -134,3 +134,16 @@ check("appleMobile()");
 vm.runInContext("navigator.userAgent='Android';navigator.platform='Linux';navigator.maxTouchPoints=5",sandbox);
 check("!appleMobile()&&installationHelp().includes('Chrome or Samsung Internet')");
 console.log(checks+' assertions including iPhone/iPad installation help passed.');
+
+vm.runInContext("data.templates=[]; let previousEvents=JSON.stringify(data.events), previousItems=JSON.stringify(data.items);let testEventTemplate={kind:'event',id:'evt-template',title:'Practice',cat:defaultCategory(),notes:'Bring music',all:false,start:900,duration:30,person:'',repeat:'weekly',reminder:15,color:'#123456'}",sandbox);
+check("upsertTemplate(testEventTemplate)&&templates().length===1&&JSON.stringify(data.events)===previousEvents&&JSON.stringify(data.items)===previousItems");
+check("upsertTemplate({id:'task-template',kind:'task',title:'Prepare',notes:'Checklist'})&&templates().length===2");
+check("upsertTemplate({...testEventTemplate,title:'Rehearse'})&&templates().length===2&&templates().find(t=>t.id==='evt-template').title==='Rehearse'");
+check("!upsertTemplate({...testEventTemplate,id:'bad',duration:9999})&&templates().length===2");
+check("validBackup(data)&&templateSelector('event').includes('Rehearse')&&templateSelector('task').includes('Prepare')");
+check("(()=>{const old=JSON.parse(JSON.stringify(data));delete old.templates;return validBackup(old)})()");
+check("(()=>{const bad=JSON.parse(JSON.stringify(data));bad.templates.push(bad.templates[0]);return !validBackup(bad)})()");
+check("(()=>{const c=data.categories[0],old=c.name,newName='Template category';testEventTemplate.cat=old;upsertTemplate(testEventTemplate);editCategory(old,{...c,name:newName});return templates().find(t=>t.id==='evt-template').cat===newName&&validBackup(data)})()");
+check("(()=>{let t=templates().find(t=>t.id==='evt-template');let dest=data.categories.find(c=>c.name!==t.cat).name;deleteCategory(t.cat,dest);return t.cat===dest&&validBackup(data)})()");
+check("(()=>{dialog('Test','<form id=\"eventForm\"><button class=\"primary\" type=\"submit\">Save</button></form>');return document.querySelector('#modal').innerHTML.includes('form=\"eventForm\"')&&!document.querySelector('#modal').innerHTML.includes('>Save</button>')})()");
+console.log(checks+' assertions including reusable templates and title-bar save passed.');

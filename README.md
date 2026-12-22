@@ -1,4 +1,11 @@
-# UNIVERSAL PLANNER v1.0.6 TEST
+# UNIVERSAL PLANNER v1.0.7 TEST
+
+## Changes in v1.0.7 — compact dialogs and reusable templates
+- Settings uses a compact two-column layout and icon-only Save in the title bar. Event, item, family and category editors use the same title-bar Save pattern. Scroll within a dialog when screen space is limited.
+- Settings → Event / task templates: create, edit and delete your own reusable templates. New events and Tasks show Load template when templates exist. Select one, adjust the date/details, and save. No sample events or tasks are created automatically. Templates are included in local backups.
+- Improved gear, notification and settings utility icons.
+- Hosted on GitHub Pages at https://al775837.github.io/UNIVERSAL-PLANNER/; existing data is preserved at this origin.
+
 
 ## Changes in v1.0.6 — Apple PWA install support
 - Apple home screen icon, standalone metadata, safe-area layout, Safari-specific installation instructions, and installed-app detection. Existing Android install and local storage keys retained.
