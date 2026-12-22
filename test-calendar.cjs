@@ -173,3 +173,15 @@ check("categoryPages(Array.from({length:13},(_,i)=>'C'+i)).map(p=>p.length).join
 check("categoryPages([]).length===0&&categoryPages(['A']).length===1");
 check("filterHTML().indexOf('data-filter=\"All\"')<filterHTML().indexOf('id=\"categoryTrack\"')&&filterHTML().split('data-filter=\"All\"').length===2");
 console.log(checks+' assertions including calendar style, legacy backup and six-category paging passed.');
+vm.runInContext("page='Calendar';view='Month';cursor=parse('2026-12-22');selected='2026-12-22';armedDay=null;let activityCalls=[];let actualActivityDialog=activityDialog;activityDialog=t=>activityCalls.push(t)",sandbox);
+check("dayTap({date:'2026-12-22'})===false && activityCalls.length===0 && armedDay==='2026-12-22'");
+check("dayTap({date:'2026-12-22'})===true && activityCalls.length===1");
+check("dayTap({date:'2026-12-23'})===false && selected==='2026-12-23' && activityCalls.length===1");
+check("dayTap({date:'2026-12-23',start:720,all:false})===true && activityCalls[1].start===720");
+check("dayTap({date:'2026-12-24'})===false && selected==='2026-12-24' && activityCalls.length===2");
+check("(render(),armedDay===null && dayTap({date:'2026-12-24'})===false)");
+check("activityTypes().length===11 && activityTypes().some(([name])=>name==='Tasks') && !activityTypes().some(([name])=>name==='Family')");
+check("document.querySelector('#calendar').innerHTML.includes('data-day-select=\"2026-12-24\" aria-label=') && document.querySelector('#calendar').innerHTML.includes('aria-pressed=\"true\"')");
+vm.runInContext("activityDialog=actualActivityDialog;itemEditor(null,{date:'2026-12-24'},'Tasks')",sandbox);
+check("document.querySelector('#modal').innerHTML.includes('New tasks item') && document.querySelector('#modal').innerHTML.includes('name=\"date\" value=\"2026-12-24\"') && page==='Calendar'");
+console.log(checks+' assertions including two-tap date selection, picker types and prefilled task date passed.');

@@ -1,4 +1,10 @@
-# UNIVERSAL PLANNER v1.0.9 TEST
+# UNIVERSAL PLANNER v1.0.10 TEST
+
+## Changes in v1.0.10 — two-tap date selection
+- Validation: 130 application logic assertions and 13 simulated service-worker tests passed. Desktop browser confirmed first tap selects, changing dates does not open a dialog, second tap opens the picker, task saving with correct date, event editor date, existing-event editing, Week header selection, and offline reopening with preview server stopped. Phone (400×740) and tablet (768×900) previews verified the picker. Physical touchscreen testing remains pending; TEST release.
+- First tap on a calendar day selects it only (including when today is already highlighted on launch). Tap that same day again to open the compact Add activity picker. Tapping another date selects that date without opening a popup.
+- Choose Event or any date-capable planner module (Tasks, Lists, Routines, Chores, Meals, Important dates, Bills, Notes, Vacation, Journal). Date is prefilled; events also use the selected time slot where applicable. Non-event items are saved to their own module as before.
+- Existing event taps still edit the event directly; New Event and drag/drop remain unchanged. Month date labels and Week/Day headers also support Enter/Space.
 
 ## Changes in v1.0.9 — calendar styling and six-category swipe
 - Validation: 121 application logic assertions and 13 simulated service-worker tests passed. Chrome desktop and 400×740 phone/768×900 tablet previews checked; actual mouse drag snapped to second category page with All pinned. Settings style switch, persistence, and cached reopening with server stopped verified. Physical touch/installation on Samsung and iPhone remain pending. TEST release.
