@@ -11,15 +11,15 @@ async function fire(n,extra={}){let p;handlers[n]({...extra,waitUntil(x){p=x},re
 async function pack(v,html){return {app:'universal-planner',protocol:1,version:v,html,sha256:Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(html))).toString('hex')}}
 async function manual(p){let result;await fire('message',{data:{type:'MANUAL_UPDATE',package:p},ports:[{postMessage(x){result=x}}]});return result}
 (async()=>{let checks=0;function ck(x){assert(x);checks++}
-await fire('install');ck(stores.get('universal-planner-v1.0.8').size===5);await fire('activate');ck(claimed);
-online=false;let r=await fire('fetch',{request:{method:'GET',url:scope+'index.html',mode:'navigate'}});ck((await r.text()).includes('content="1.0.8"'));
-r=await fire('fetch',{request:{method:'GET',url:scope,mode:'navigate'}});ck((await r.text()).includes('content="1.0.8"'));
+await fire('install');ck(stores.get('universal-planner-v1.0.9').size===5);await fire('activate');ck(claimed);
+online=false;let r=await fire('fetch',{request:{method:'GET',url:scope+'index.html',mode:'navigate'}});ck((await r.text()).includes('content="1.0.9"'));
+r=await fire('fetch',{request:{method:'GET',url:scope,mode:'navigate'}});ck((await r.text()).includes('content="1.0.9"'));
 r=await fire('fetch',{request:{method:'GET',url:scope+'icon-192.png',mode:'same-origin'}});ck((await r.text())==='asset');
 r=await fire('fetch',{request:{method:'GET',url:scope+'apple-touch-icon.png',mode:'same-origin'}});ck((await r.text())==='asset');
-let p=await pack('1.0.9',serverHTML.replace('content="1.0.8"','content="1.0.9"'));ck((await manual(p)).ok);
-r=await fire('fetch',{request:{method:'GET',url:scope,mode:'navigate'}});ck((await r.text()).includes('content="1.0.9"'));
-ck(!(await manual(p)).ok);ck(!(await manual({...p,version:'1.0.10',sha256:'0'.repeat(64)})).ok);
-r=await fire('fetch',{request:{method:'GET',url:scope,mode:'navigate'}});ck((await r.text()).includes('content="1.0.9"'));
+let p=await pack('1.0.10',serverHTML.replace('content="1.0.9"','content="1.0.10"'));ck((await manual(p)).ok);
+r=await fire('fetch',{request:{method:'GET',url:scope,mode:'navigate'}});ck((await r.text()).includes('content="1.0.10"'));
+ck(!(await manual(p)).ok);ck(!(await manual({...p,version:'1.0.11',sha256:'0'.repeat(64)})).ok);
+r=await fire('fetch',{request:{method:'GET',url:scope,mode:'navigate'}});ck((await r.text()).includes('content="1.0.10"'));
 await fire('message',{data:{type:'ACTIVATE_UPDATE'},ports:[]});ck(activated);
 online=true;await fire('fetch',{request:{method:'GET',url:scope+'version.json?check=123',mode:'cors'}});ck(hits.at(-1).includes('version.json?check=123'));
 console.log(checks+' service-worker simulated cache, offline navigation, manual update and integrity assertions passed.')

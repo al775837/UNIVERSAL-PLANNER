@@ -1,4 +1,10 @@
-# UNIVERSAL PLANNER v1.0.8 TEST
+# UNIVERSAL PLANNER v1.0.9 TEST
+
+## Changes in v1.0.9 — calendar styling and six-category swipe
+- Validation: 121 application logic assertions and 13 simulated service-worker tests passed. Chrome desktop and 400×740 phone/768×900 tablet previews checked; actual mouse drag snapped to second category page with All pinned. Settings style switch, persistence, and cached reopening with server stopped verified. Physical touch/installation on Samsung and iPhone remain pending. TEST release.
+- Settings → Calendar date cells: Semi-rounded (default, including legacy backups without a style preference) or Square. Date numbers align top-left in both styles. Existing events and settings are preserved.
+- Category bar: All stays pinned while categories page in groups of six with native touch momentum and snap stops, hidden scrollbar, mouse dragging and keyboard arrow navigation. A short final page keeps its empty slots. Long names are truncated visually and remain accessible through their labels.
+- Category swiping is independent of calendar period swiping.
 
 ## Changes in v1.0.8 — interactive summary categories
 - Tests: 112 headless logic checks and 13 simulated service-worker checks passed. Desktop browser verified creation of a temporary event, opening a category, next period, All dates, opening the event editor and zero-count categories. Physical-device testing remains pending; v1.0.8 is TEST.
