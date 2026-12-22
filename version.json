@@ -1,1 +1,5 @@
-{"app":"universal-planner","version":"1.0.10","protocol":1}
+{
+  "app": "universal-planner",
+  "version": "1.0.11",
+  "protocol": 1
+}

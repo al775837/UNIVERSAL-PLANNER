@@ -1,4 +1,7 @@
-# UNIVERSAL PLANNER v1.0.10 TEST
+# UNIVERSAL PLANNER v1.0.11 TEST
+
+## PWA identity repair
+This TEST release assigns the permanent app identifier `/UNIVERSAL-PLANNER/` to separate it from other GitHub Pages applications on the same origin. Existing start URL, scope and data storage key are unchanged. Update with the existing app's update control or close all its windows and reopen the hosted page online. Install from a normal browser tab at the original hosted URL, then confirm the new shortcut and existing records. Export backups of each app before removing any obsolete shortcut. Do not clear site data or select any uninstall option that deletes site data. Installed app identity migration is device-dependent; an old shortcut may need to be removed separately after both apps are verified. Actual installed browser migration has not been tested.
 
 ## Changes in v1.0.10 — two-tap date selection
 - Validation: 130 application logic assertions and 13 simulated service-worker tests passed. Desktop browser confirmed first tap selects, changing dates does not open a dialog, second tap opens the picker, task saving with correct date, event editor date, existing-event editing, Week header selection, and offline reopening with preview server stopped. Phone (400×740) and tablet (768×900) previews verified the picker. Physical touchscreen testing remains pending; TEST release.
