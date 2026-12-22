@@ -196,3 +196,11 @@ check("savedEventPrefill({title:'Template',repeat:'weekly'},'templates').repeat=
 vm.runInContext("let beforeSaved=JSON.stringify(data);document.querySelector('#eventForm').elements={cat:{value:'Personal'}};eventEditor(null,'2027-01-09',540,false,{prefill:savedEventPrefill(data.events[0],'previous')})",sandbox);
 check("document.querySelector('#modal').innerHTML.includes('New event')&&document.querySelector('#modal').innerHTML.includes('name=\"date\" value=\"2027-01-09\"')&&JSON.stringify(data)===beforeSaved");
 console.log(checks+' assertions including saved-event browsing, date prefill and source preservation passed.');
+
+check("plannerViewportHeight(840,840,780,1)===780");
+check("plannerViewportHeight(780,840,840,1)===780");
+check("plannerViewportHeight(840,780,840,1)===780");
+check("plannerViewportHeight(840,840,420,2)===840");
+check("plannerViewportHeight(0,NaN,780.9,1)===780");
+check("plannerViewportHeight(0,NaN,undefined,1)===null");
+console.log(checks+' assertions including mobile viewport clamping passed.');

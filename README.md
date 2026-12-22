@@ -1,4 +1,10 @@
-# UNIVERSAL PLANNER v1.0.12 TEST
+# UNIVERSAL PLANNER v1.0.13 TEST
+
+## Mobile viewport repair — v1.0.13 TEST
+- Keep the action and navigation bars inside the visible screen; only the calendar body scrolls.
+- Recalculate viewport height at launch, after resize, orientation change, page resume and update restart. Use the smallest valid layout/visual viewport height at normal zoom.
+- Preserve app identity, data, saved events, settings and all calendar styles.
+- Regression checks: 143 application logic assertions and 13 simulated service-worker checks passed; Chrome update from 1.0.12 to 1.0.13 retained events; browser preview measured visible bottom bars at 400×780 and 360×640, tablet at 768×900, and desktop layout. Physical Samsung and iPhone restart behavior not independently verified. Before future releases, test an actual update and the footer/navigation geometry in portrait and short viewport sizes.
 
 ## Saved events — v1.0.12 TEST
 - Tap a calendar date twice, choose Saved events, and browse Saved templates or Existing events. Search by name, category, notes, or existing date.
