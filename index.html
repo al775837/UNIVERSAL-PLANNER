@@ -415,7 +415,7 @@ async function ucSync(manual){
       // First connection to an existing account: no guest data is imported implicitly.
       const empty=ucRecords(ucBlank()),local=ucRecords(data);
       if(JSON.stringify(local)!==JSON.stringify(empty))throw Error('Existing cloud account detected. Export local copy before resolving first connection.');
-      data=ucMaterialize(remote);profile.base=ucClone(remote);profile.initialized=true;profile.lastSync=Date.now();ucPersist();ucResetView();ucStatus='Synchronized';return;
+      data=ucMaterialize(remote);profile.base=ucClone(remote);profile.initialized=true;profile.lastSync=Date.now();ucPersist();ucResetView();ucStatus='Synchronized';try{await ucCloudBackup()}catch{ucStatus='Synchronized; daily backup pending'}return;
     }
     if(!profile.initialized){profile.initialized=true;ucPersist();}
     const local=ucRecords(data),plan=ucSDK.reconcile(profile.base,local,remote);
@@ -429,7 +429,7 @@ async function ucSync(manual){
       assert();const record=combined[change.key];const rev=await cloud.write(uid,change.key,record.kind,record.payload,record.deleted,change.expectedRevision);assert();
       remote[change.key]={...record,revision:rev};profile.base[change.key]=ucClone(remote[change.key]);ucPersist();
     }
-    assert();data=target;profile.base=ucClone(remote);profile.initialized=true;profile.lastSync=Date.now();ucPersist();ucStatus='Synchronized';ucResetView();
+    assert();data=target;profile.base=ucClone(remote);profile.initialized=true;profile.lastSync=Date.now();ucPersist();ucStatus='Synchronized';ucResetView();try{await ucCloudBackup()}catch{ucStatus='Synchronized; daily backup pending'}
   }catch(e){ucStatus='Not synchronized: '+(e.message||'Connection unavailable');if(manual)toast(ucStatus);}
   finally{ucSetBusy(false);if(manual&&ucActive?.uid===uid)ucAccountDialog();}
 }
@@ -439,10 +439,47 @@ async function ucInit(){
   ucBoot=(async()=>{ucSDK=await import('./calendar-firebase.bundle.mjs');ucJournal=await ucSDK.openCalendarJournal().catch(()=>null);ucCloud=await ucSDK.connect(ucSwitch);return ucCloud;})();
   try{return await ucBoot;}catch(e){ucBoot=null;throw e;}
 }
+async function ucCloudBackup(manual=false){
+  if(!ucActive||!ucProfile||!ucCloud||navigator.onLine===false)throw Error('Online verified account required');
+  const uid=ucActive.uid,profile=ucProfile,sdk=ucCloud.sdk,day=new Date().toISOString().slice(0,10);
+  if(!manual&&profile.lastBackupDay===day)return;
+  const snapshot=JSON.stringify(data);
+  if(new TextEncoder().encode(snapshot).length>500000)throw Error('Calendar exceeds current cloud backup size limit; export a local backup instead');
+  const id=manual?'manual-'+crypto.randomUUID():'daily-'+day;
+  const ref=sdk.doc(ucCloud.db,'users',uid,'backups',id);
+  await sdk.runTransaction(ucCloud.db,async tx=>{
+    if(ucCloud.auth.currentAccount()?.uid!==uid)throw Error('Account changed');
+    const old=await tx.get(ref);
+    if(!old.exists())tx.set(ref,{format:1,payload:snapshot,createdAt:sdk.serverTimestamp()});
+  });
+  if(ucActive?.uid!==uid||ucProfile!==profile)return;
+  if(!manual)profile.lastBackupDay=day;
+  profile.lastBackup=Date.now();ucPersist();
+}
+async function ucBackupDialog(){
+  if(!ucActive||!ucCloud)return;
+  const uid=ucActive.uid;
+  dialog('Cloud backups','<p class="settings-note">Create an independent cloud snapshot. Automatic daily snapshots run after successful sync while the app is open.</p><div class="settings-utilities"><button id="ucBackupNow">Back up now</button><button id="ucBackupBack">Back</button></div><div id="ucBackupList" role="status">Loading backups…</div>');
+  $('#ucBackupBack').onclick=ucAccountDialog;
+  $('#ucBackupNow').onclick=async()=>{try{if(!save())throw Error('Local save failed');await ucCloudBackup(true);toast('Cloud backup saved');ucBackupDialog();}catch(e){toast(e.message||'Backup unavailable');}};
+  try{
+    const sdk=ucCloud.sdk,q=sdk.query(sdk.collection(ucCloud.db,'users',uid,'backups'),sdk.orderBy('createdAt','desc'),sdk.limit(30));
+    const snapshots=await sdk.getDocsFromServer(q);
+    if(ucActive?.uid!==uid||!$('#ucBackupList'))return;
+    const list=$('#ucBackupList');list.textContent='';
+    if(snapshots.empty){list.textContent='No cloud backups yet.';return;}
+    for(const doc of snapshots.docs){
+      const value=doc.data(),btn=document.createElement('button');
+      btn.className='template-row';btn.textContent=(doc.id.startsWith('daily-')?'Automatic · ':'Manual · ')+(value.createdAt?.toDate()?.toLocaleString()||doc.id);btn.onclick=()=>{
+        try{if(ucActive?.uid!==uid)return;const p=JSON.parse(value.payload);if(!validBackup(p))throw Error('Invalid backup');ucDownload(p,'Cloud-backup');toast('Backup downloaded. Use Settings → Restore backup to restore it.');}catch(e){toast(e.message);}
+      };list.append(btn);
+    }
+  }catch(e){if($('#ucBackupList'))$('#ucBackupList').textContent='Cloud backups unavailable: '+e.message;}
+}
 function ucAccountDialog(){
   const status=esc(ucStatus);
   if(ucActive){
-    dialog('Account & synchronization','<p><strong>'+esc(ucActive.email||'Verified account')+'</strong></p><p class="settings-note">'+status+'</p><p class="settings-note">Last sync: '+(ucProfile.lastSync?esc(new Date(ucProfile.lastSync).toLocaleString()):'Never')+'</p><label class="category-check"><input type="checkbox" id="ucAuto" '+(ucProfile.auto?'checked':'')+'> Automatic synchronization</label><label class="category-check"><input type="checkbox" id="ucWifi" '+(ucProfile.wifiOnly?'checked':'')+'> Wi-Fi only (requires browser network detection)</label><div class="settings-utilities"><button id="ucSync">Sync now</button><button id="ucGuestImport">Import guest backup</button><button id="ucExport">Export account backup</button>'+(ucConflicts.length?'<button id="ucExportConflict">Export conflict copies</button>':'')+'<button id="ucSignOut">Sign out</button></div><p class="settings-note">Signing out returns to separate guest records. Your account cache remains on this device. Export a backup before removing site data.</p>');
+    dialog('Account & synchronization','<p><strong>'+esc(ucActive.email||'Verified account')+'</strong></p><p class="settings-note">'+status+'</p><p class="settings-note">Last sync: '+(ucProfile.lastSync?esc(new Date(ucProfile.lastSync).toLocaleString()):'Never')+'</p><label class="category-check"><input type="checkbox" id="ucAuto" '+(ucProfile.auto?'checked':'')+'> Automatic synchronization</label><label class="category-check"><input type="checkbox" id="ucWifi" '+(ucProfile.wifiOnly?'checked':'')+'> Wi-Fi only (requires browser network detection)</label><div class="settings-utilities"><button id="ucSync">Sync now</button><button id="ucGuestImport">Import guest backup</button><button id="ucExport">Export account backup</button><button id="ucCloudBackups">Cloud backups</button>'+(ucConflicts.length?'<button id="ucExportConflict">Export conflict copies</button>':'')+'<button id="ucSignOut">Sign out</button></div><p class="settings-note">Signing out returns to separate guest records. Your account cache remains on this device. Export a backup before removing site data.</p>');
     $('#ucAuto').onchange=e=>{ucProfile.auto=e.target.checked;save();};$('#ucWifi').onchange=e=>{ucProfile.wifiOnly=e.target.checked;save();};
     $('#ucSync').onclick=()=>{close();ucSync(true);};$('#ucGuestImport').onclick=()=>{
       if(!ucProfile.initialized){toast('Synchronize first to establish your account storage.');return;}
@@ -450,7 +487,7 @@ function ucAccountDialog(){
       if(!confirm('Copy your guest calendar into this empty account? Your original guest records will remain on this device.'))return;
       data=ucClone(guest);undo=[];redo=[];save();ucResetView();ucAccountDialog();
     };
-    $('#ucExport').onclick=()=>ucDownload(data,'Account');if($('#ucExportConflict'))$('#ucExportConflict').onclick=()=>ucDownload(ucConflicts,'Conflicts');
+    $('#ucExport').onclick=()=>ucDownload(data,'Account');$('#ucCloudBackups').onclick=ucBackupDialog;if($('#ucExportConflict'))$('#ucExportConflict').onclick=()=>ucDownload(ucConflicts,'Conflicts');
     $('#ucSignOut').onclick=async()=>{try{if(!save())return;await ucCloud.auth.signOut();ucSwitch(null,false);ucAccountDialog();}catch(e){toast('Sign out failed; try again online.');}};
   }else{
     dialog('Account & synchronization','<p class="settings-note">Sign in with any email address. Guest calendar records remain local and separate.</p><label>Email address</label><input id="ucEmail" type="email" placeholder="you@example.com"><label>Password (optional)</label><input id="ucPassword" type="password" autocomplete="current-password"><div class="settings-utilities"><button class="primary" id="ucLink">Send sign-in link</button><button id="ucGoogle">Continue with Google</button><button id="ucPasswordSignIn">Sign in with password</button><button id="ucRegister">Create password account</button><button id="ucReset">Reset password</button><button id="ucOffline">Continue offline</button></div><p class="settings-note" id="ucAuthStatus">'+status+'</p>');
