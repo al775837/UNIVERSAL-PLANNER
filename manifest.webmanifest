@@ -1,6 +1,6 @@
 {
-  "name": "Universal Planner",
-  "short_name": "Planner",
+  "name": "Universal Calendar",
+  "short_name": "Calendar",
   "id": "/UNIVERSAL-PLANNER/",
   "start_url": "./index.html",
   "scope": "./",
