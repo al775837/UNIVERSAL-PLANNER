@@ -18,8 +18,19 @@ service cloud.firestore {
         && (resource == null ? request.resource.data.revision == 1 : request.resource.data.revision == resource.data.revision + 1);
       allow delete: if false;
     }
+    match /users/{uid}/backups/{backupId} {
+      allow read: if owner(uid);
+      allow create: if owner(uid)
+        && request.resource.data.keys().hasOnly(['format','payload','createdAt'])
+        && request.resource.data.format == 1
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() <= 500000
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
   }
 }
+
