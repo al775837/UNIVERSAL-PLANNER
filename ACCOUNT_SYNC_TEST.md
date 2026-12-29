@@ -1,4 +1,4 @@
-# Universal Calendar 1.1.0 TEST — account integration checkpoint
+# Universal Calendar 1.1.1 TEST — account integration and event chart checkpoint
 
 Development branch only. Do not merge or publish to existing installations yet.
 The main branch and its original PWA ID, URL, guest data key and update protocol remain unchanged.
@@ -17,7 +17,7 @@ Settings > Account & sync: passwordless email, Google popup, email/password regi
 
 ## Safety and limitations
 
-Cloud Firestore remains locked in production. Existing browser-key HTTP website restrictions were confirmed by the owner. Unexpected API usage and GitHub security alert still require review before release, and weak API restrictions should be narrowed after testing. Do not include a service-account private key. Rules are not deployed or emulator-tested. Offline account boot, isolation, conflict resolution, rollback, concurrent tabs, email link completion on different phones and cross-device synchronization must be validated end to end. Wi-Fi-only depends on browser support for network type and conservatively pauses if unknown.
+The owner published the account-isolation Firestore rules in the Firebase console; live cross-account authorization is not yet verified. Existing browser-key HTTP website restrictions were confirmed by the owner. Unexpected API usage and GitHub security alert still require review before release, and weak API restrictions should be narrowed after testing. Do not include a service-account private key. The rules passed 21 emulator checks in the prior checkpoint; live service behavior is unverified. Offline account boot, isolation, conflict resolution, rollback, concurrent tabs, email link completion on different phones and cross-device synchronization must be validated end to end. Wi-Fi-only depends on browser support for network type and conservatively pauses if unknown.
 Automatic cloud backup history, Google Drive integration, automatic email backup, connected device management, and recovery UI remain pending. No paid plan requested. The local data cache is not a substitute for independent backup.
 
 ## Update and recovery
@@ -26,4 +26,8 @@ Keep the stable 1.0.14 source and existing exports. Do not rename the repository
 
 ## Test status
 
-Initial JavaScript parse and five reconciliation assertions passed. Browser UI testing was attempted but the local browser executable is missing. Live login, rules, real sync, offline account access, mobile and tablet behavior are not verified. Remain TEST.
+Prior v1.1.0 checkpoint: five record reconciliation checks, 21 rules emulator checks, mocked account isolation, guest offline reload and account UI checks passed. The new chart passed JavaScript syntax and chart-model assertions; browser checks at 360, 768 and 1280 pixel widths covered stacked colors, legend totals, bar selection, editing, filters, date navigation and empty states. Physical devices, full regression, signed-in offline use, live login and synchronization, and recovery remain unverified. Remain TEST.
+
+## v1.1.1 changes
+
+Category event modal now displays stacked bars by date (by month for Year and All dates), a legend with event titles/colors/totals, and individual event details when a bar is tapped. All existing range controls and data are retained. The app shell and offline cache version are updated together.
