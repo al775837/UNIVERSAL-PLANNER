@@ -1,0 +1,37 @@
+import fs from 'node:fs';
+import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
+import {doc,getDoc,setDoc,deleteDoc,serverTimestamp} from 'firebase/firestore';
+const env=await initializeTestEnvironment({projectId:'demo-universal-calendar',firestore:{rules:fs.readFileSync('firestore.rules','utf8')}});
+const dbA=env.authenticatedContext('account-a',{email_verified:true}).firestore();
+const dbB=env.authenticatedContext('account-b',{email_verified:true}).firestore();
+const dbU=env.authenticatedContext('account-a',{email_verified:false}).firestore();
+const guest=env.unauthenticatedContext().firestore();
+const ref=db=>doc(db,'users','account-a','records','event:one');
+const record=revision=>({kind:'event',payload:{id:'one',title:'Private test event'},deleted:false,updatedAt:serverTimestamp(),revision});
+try{
+ await env.clearFirestore();
+ await assertFails(setDoc(ref(guest),record(1)));
+ await assertFails(setDoc(ref(dbU),record(1)));
+ await assertFails(setDoc(ref(dbB),record(1)));
+ await assertSucceeds(setDoc(ref(dbA),record(1)));
+ await assertSucceeds(getDoc(ref(dbA)));
+ await assertFails(getDoc(ref(dbB)));
+ await assertFails(getDoc(ref(guest)));
+ await assertFails(getDoc(ref(dbU)));
+ await assertFails(setDoc(ref(dbA),record(1)));
+ await assertFails(setDoc(ref(dbA),record(3)));
+ await assertSucceeds(setDoc(ref(dbA),record(2)));
+ await assertFails(deleteDoc(ref(dbA)));
+ await assertSucceeds(setDoc(ref(dbA),{...record(3),deleted:true,payload:{}}));
+ await assertFails(setDoc(doc(dbA,'unrestricted','one'),record(1)));
+ await assertFails(setDoc(ref(dbA),{...record(4),unexpected:'not permitted'}));
+ const backup=db=>doc(db,'users','account-a','backups','daily-test');
+ const snap={format:1,payload:'{"events":[]}',createdAt:serverTimestamp()};
+ await assertSucceeds(setDoc(backup(dbA),snap));
+ await assertSucceeds(getDoc(backup(dbA)));
+ await assertFails(getDoc(backup(dbB)));
+ await assertFails(getDoc(backup(dbU)));
+ await assertFails(setDoc(backup(dbA),snap));
+ await assertFails(deleteDoc(backup(dbA)));
+ console.log('21 Firestore authorization, revision and backup assertions passed');
+}finally{await env.cleanup();}
